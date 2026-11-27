@@ -113,7 +113,7 @@ El umbral se puede mover desde la barra lateral de la app. Con `0.30`, en el not
 ### 1. Clonar el repositorio
 
 ```bash
-git clone https://github.com/<usuario>/ChatBot_UPQ.git
+git clone https://github.com/luisssarias/ChatBot_UPQ.git
 cd ChatBot_UPQ
 ```
 
