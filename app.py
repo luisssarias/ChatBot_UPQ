@@ -103,7 +103,7 @@ if pregunta:
         pregunta, umbral, modelo, vectorizador, respuestas
     )
     estado = "respuesta" if reconocida else "fallback"
-    detalle = f"Intención: {intencion} · Confianza: {confianza:.2f} · Umbral: {umbral:.2f} · ({estado})"
+    detalle = f"Intención: {intencion or 'ninguna'} · Confianza: {confianza:.3f} · Umbral usado: {umbral:.2f} · ({estado})"
 
     st.session_state.mensajes.append({"rol": "assistant", "texto": texto, "detalle": detalle})
     with st.chat_message("assistant"):
