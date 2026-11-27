@@ -1,0 +1,50 @@
+{
+  "saludo": {
+    "respuesta": "¡Hola! Soy el asistente de preguntas frecuentes de la Universidad Politécnica de Querétaro (UPQ). Puedes preguntarme sobre carreras, posgrados, ubicación, contacto, plan de estudios, estadías, trámites, convocatorias, vinculación, valores o historia de la universidad.",
+    "fuente_url": "https://upq.mx/"
+  },
+  "carreras": {
+    "respuesta": "La UPQ ofrece 7 programas de licenciatura: Ingeniería Mecatrónica (escolarizada y mixta), Ingeniería en Tecnologías de la Información e Innovación Digital (escolarizada y mixta), Ingeniería en Tecnología Automotriz, Ingeniería en Manufactura Avanzada (escolarizada y mixta), Ingeniería en Datos e Inteligencia Artificial, Licenciatura en Administración (escolarizada y mixta) y Licenciatura en Comercio Internacional y Aduanas.",
+    "fuente_url": "https://upq.mx/"
+  },
+  "posgrados": {
+    "respuesta": "La UPQ ofrece tres programas de posgrado: Maestría en Ingeniería Administrativa (MIA), Maestría en Ingeniería en Sistemas Productivos y Tecnología Avanzada 4.0 (MISTA) y Maestría en Alta Dirección de las Organizaciones (MADO).",
+    "fuente_url": "https://upq.mx/"
+  },
+  "ubicacion": {
+    "respuesta": "La UPQ se encuentra en Carretera Estatal 420 S/N, El Marqués, Querétaro, C.P. 76240.",
+    "fuente_url": "https://upq.mx/Institucion/Ubicacion/"
+  },
+  "contacto": {
+    "respuesta": "Puedes comunicarte con la UPQ al teléfono 442 101 9000 o al correo comunicacion@upq.mx. También está en redes sociales: Facebook (UPQoficial), Instagram (soyupq), TikTok (upqoficial) y X (UPQoficial).",
+    "fuente_url": "https://upq.mx/"
+  },
+  "plan_estudios": {
+    "respuesta": "Los programas de licenciatura e ingeniería de la UPQ duran 3 años y 4 meses, en periodos cuatrimestrales, con un modelo basado en competencias. Incluyen formación integral, inglés, actividades deportivas, artísticas y culturales, movilidad nacional e internacional y titulación automática.",
+    "fuente_url": "https://www.upq.mx/carreras/informes/ingenieria-en-datos-e-inteligencia-artificial&13"
+  },
+  "estadias": {
+    "respuesta": "Los programas de la UPQ incluyen 2 periodos de prácticas profesionales llamados estadías, en los que el estudiante se integra al sector productivo para aplicar lo aprendido en el aula.",
+    "fuente_url": "https://www.upq.mx/carreras/informes/ingenieria-en-datos-e-inteligencia-artificial&13"
+  },
+  "tramites": {
+    "respuesta": "En Servicios Estudiantiles de la UPQ puedes consultar los trámites de: comprobantes de estudio, estacionamiento, reactivar o liberar pagos, reposición de credencial, rutas de transporte escolar y facturación. También hay una sección de preguntas frecuentes.",
+    "fuente_url": "https://upq.mx/ServiciosEstudiantiles/"
+  },
+  "convocatorias": {
+    "respuesta": "Las convocatorias vigentes se publican en Servicios Estudiantiles de la UPQ, por ejemplo: reinscripción, becas institucionales, transporte institucional, titulación (licenciatura/ingeniería y posgrado), resultados de admisión y el calendario escolar. Ahí puedes consultar fechas y requisitos.",
+    "fuente_url": "https://upq.mx/ServiciosEstudiantiles/"
+  },
+  "vinculacion": {
+    "respuesta": "La UPQ vincula a sus estudiantes con el sector productivo mediante más de 2,000 oportunidades en la Bolsa de Trabajo, oficinas de representación de los Clústeres Empresariales, alianzas estratégicas y el Programa de Formación Dual, que combina el aprendizaje en el aula con experiencia práctica en empresas.",
+    "fuente_url": "https://upq.mx/Institucion/Historia/"
+  },
+  "valores": {
+    "respuesta": "Los valores de la UPQ son: transparencia, servicio, igualdad, responsabilidad, respeto, honradez, liderazgo, generosidad, justicia, colaboración, empatía, puntualidad, solidaridad y gratitud.",
+    "fuente_url": "https://upq.mx/Institucion/Filosofia/"
+  },
+  "historia": {
+    "respuesta": "La UPQ tiene 19 años de historia y una comunidad de 7,000 egresados. Todas sus ingenierías y licenciaturas están acreditadas como programas de calidad, cuenta con el Laboratorio de Vehículos Eléctricos, la Fábrica de Ideas, el Laboratorio de Cómputo Especializado y el Laboratorio de Redes y Telecomunicaciones, e impulsa a más mujeres en ingeniería con el programa STEM: Women in UPQ.",
+    "fuente_url": "https://upq.mx/Institucion/Historia/"
+  }
+}
