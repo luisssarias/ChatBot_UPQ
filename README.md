@@ -3,7 +3,7 @@
 Sistema local de recuperación y clasificación de texto que responde preguntas frecuentes sobre información general y oficial de la **Universidad Politécnica de Querétaro (UPQ)**. El modelo se entrena con aprendizaje supervisado sobre un corpus propio, usa vectorización **TF-IDF** y se integra en una interfaz de chat hecha con **Streamlit**, con un *fallback* por umbral de confianza para las preguntas que no reconoce.
 
 > Proyecto de la *Tarea Especial 2/2: Modelo matemático de ML con aprendizaje supervisado para el manejo y recuperación de información oficial de la UPQ*.
-> Todo se ejecuta localmente con librerías de código abierto (scikit-learn, pandas, numpy). No usa APIs comerciales ni servicios en la nube (Dialogflow, Botpress, etc.).
+> Todo se ejecuta localmente con librerías de código abierto (scikit-learn, pandas, numpy). No usa APIs comerciales ni servicios en la nube.
 
 ---
 
@@ -19,15 +19,13 @@ Sistema local de recuperación y clasificación de texto que responde preguntas 
 
 ```
 .
-├── data/
-│   └── corpus_upq.csv          # Dataset final: texto, intención y respuesta oficial
-├── models/
-│   ├── modelo.pkl              # Clasificador seleccionado (entrenado)
-│   └── vectorizador.pkl        # Vectorizador TF-IDF ajustado
-├── notebooks/
-│   └── entrenamiento.ipynb     # Ciclo de vida completo del modelo
-├── app.py                      # Interfaz de chat en Streamlit
-├── requirements.txt            # Dependencias del entorno virtual
+├── dataset.csv            # Corpus: texto, intencion, respuesta, fuente_url
+├── entrenamiento.ipynb    # Ciclo de vida completo del modelo
+├── modelo.pkl             # Clasificador seleccionado (Regresión Logística)
+├── vectorizador.pkl       # Vectorizador TF-IDF ajustado con los datos de entrenamiento
+├── respuestas.json        # Respuesta oficial y fuente de cada intención
+├── app.py                 # Interfaz de chat en Streamlit (solo predice)
+├── requirements.txt       # Dependencias
 └── README.md
 ```
 
@@ -35,82 +33,78 @@ Sistema local de recuperación y clasificación de texto que responde preguntas 
 
 ## Corpus de datos
 
-Archivo: `data/corpus_upq.csv`
+Archivo: `dataset.csv` — **12 intenciones**, **423 preguntas** (35 o 36 variantes por intención).
 
 | Columna | Descripción |
 |---|---|
 | `texto` | Variante de la pregunta del usuario |
-| `intencion` | Etiqueta de la categoría a la que pertenece la pregunta |
-| `respuesta` | Respuesta oficial de la UPQ asociada a la intención |
+| `intencion` | Etiqueta (clase) de la pregunta |
+| `respuesta` | Respuesta oficial asociada a la intención |
+| `fuente_url` | Página oficial de la UPQ de donde se tomó la información |
 
-- **Intenciones:** _N_ categorías (mínimo 10–15).
-- **Variantes:** al menos 20 preguntas por intención.
-- **Total de registros:** _N_ filas.
+| Intención | Ejemplo de pregunta | Fuente |
+|---|---|---|
+| `saludo` | Hola, buenos días | upq.mx |
+| `carreras` | ¿Qué ingenierías ofrece la UPQ? | upq.mx (menú Carreras) |
+| `posgrados` | ¿Qué maestrías tienen? | upq.mx (menú Posgrado) |
+| `ubicacion` | ¿Dónde está la universidad? | upq.mx/Institucion/Ubicacion |
+| `contacto` | ¿Cuál es el teléfono de la UPQ? | upq.mx (pie de página) |
+| `plan_estudios` | ¿Cuánto dura la carrera? | páginas de cada carrera |
+| `estadias` | ¿Qué son las estadías? | páginas de cada carrera |
+| `tramites` | Perdí mi credencial, ¿qué hago? | upq.mx/ServiciosEstudiantiles |
+| `convocatorias` | ¿Hay becas? | upq.mx/ServiciosEstudiantiles |
+| `vinculacion` | ¿Tienen bolsa de trabajo? | upq.mx/Institucion/Historia |
+| `valores` | ¿Cuáles son los valores de la UPQ? | upq.mx/Institucion/Filosofia |
+| `historia` | ¿Cuántos egresados tiene la UPQ? | upq.mx/Institucion/Historia |
 
-Intenciones incluidas (ejemplo, ajustar a las reales):
-
-| Intención | Ejemplo de pregunta |
-|---|---|
-| `admision` | ¿Cuándo sale la convocatoria de nuevo ingreso? |
-| `carreras` | ¿Qué ingenierías ofrece la UPQ? |
-| `ubicacion` | ¿Dónde está la universidad? |
-| `horarios_servicios` | ¿A qué hora abre servicios escolares? |
-| `becas` | ¿Qué becas hay disponibles? |
-| `estadias` | ¿Cómo funcionan las estadías? |
-| `titulacion` | ¿Qué necesito para titularme? |
-| `pagos` | ¿Cuánto cuesta la reinscripción? |
-| `calendario` | ¿Cuándo empiezan las vacaciones? |
-| `contacto` | ¿Cuál es el teléfono de la universidad? |
-| `saludo` | Hola, buenos días |
-| `despedida` | Gracias, adiós |
+Las respuestas se tomaron del sitio oficial [upq.mx](https://upq.mx) (consultado en noviembre de 2026). Para datos que cambian cada periodo (fechas de becas, reinscripción, calendario), el chatbot no da fechas: remite a la sección oficial de Servicios Estudiantiles.
 
 ---
 
 ## Pipeline del modelo
 
-1. **Carga del CSV** con pandas.
-2. **Preprocesamiento:** minúsculas, eliminación de acentos, signos de puntuación, números y espacios extra (y *stopwords* en español, si aplica).
-3. **División train/test** estratificada (`train_test_split`, `test_size=0.2`, `stratify=y`, `random_state=42`).
-4. **Vectorización TF-IDF** (`TfidfVectorizer`) ajustada solo con el conjunto de entrenamiento.
-5. **Entrenamiento y comparación** de dos algoritmos supervisados con los mismos datos y el mismo procedimiento de evaluación.
-6. **Evaluación:** precisión, recall, F1-score (macro y ponderado) y matriz de confusión de cada modelo.
-7. **Selección y exportación** del mejor modelo a `modelo.pkl` y del vectorizador a `vectorizador.pkl` con `joblib`.
+1. **Carga del CSV** con pandas y revisión (nulos, duplicados, balance de clases).
+2. **Limpieza del texto:** minúsculas, eliminación de acentos (se conserva la ñ), signos de puntuación, números y espacios extra. No se quitan *stopwords* porque palabras como "dónde" o "cuánto" ayudan a identificar la intención.
+3. **División train/test** estratificada: 75 % / 25 % (`random_state=42`).
+4. **Vectorización TF-IDF** con n-gramas de caracteres de 3 a 5 (`analyzer="char_wb"`), ajustada **solo con el conjunto de entrenamiento** (sin fuga de información).
+5. **Entrenamiento** de Regresión Logística y Naive Bayes Multinomial con las mismas matrices.
+6. **Evaluación:** accuracy, precisión, recall, F1 (macro), matrices de confusión, análisis de errores y validación cruzada de 5 particiones (con `Pipeline`, para que el TF-IDF se ajuste dentro de cada partición).
+7. **Exportación** de `modelo.pkl`, `vectorizador.pkl` y `respuestas.json` con `joblib` / `json`.
 
-### Comparativa de algoritmos
+### Comparativa de algoritmos (conjunto de prueba, 106 preguntas)
 
-| Métrica | Modelo A (ej. SVM lineal) | Modelo B (ej. Naive Bayes) |
+| Métrica | Regresión Logística | Naive Bayes |
 |---|---|---|
-| Accuracy | _0.00_ | _0.00_ |
-| Precisión (macro) | _0.00_ | _0.00_ |
-| Recall (macro) | _0.00_ | _0.00_ |
-| **F1-score (macro)** | _0.00_ | _0.00_ |
+| Accuracy | 0.783 | 0.783 |
+| Precisión (macro) | 0.819 | 0.796 |
+| Recall (macro) | 0.785 | 0.785 |
+| **F1-score (macro)** | **0.784** | 0.780 |
+| F1 macro, validación cruzada (5 folds) | **0.833 ± 0.040** | 0.807 ± 0.023 |
 
-**Modelo seleccionado:** _Nombre del modelo_.
-**Justificación:** _Explicar por qué se eligió (mejor F1 macro, menos confusiones entre intenciones parecidas, probabilidades confiables para el umbral de fallback, etc.)._
+**Modelo seleccionado:** Regresión Logística.
 
-Las matrices de confusión y el análisis de errores están en `notebooks/entrenamiento.ipynb`.
+**Justificación:** obtiene el mejor F1 macro tanto en el conjunto de prueba como en la validación cruzada; sus probabilidades son más confiables que las de Naive Bayes para fijar el umbral de *fallback* (con preguntas fuera de dominio, Naive Bayes llegó a dar confianzas de hasta 0.65, mientras que la Regresión Logística no pasó de 0.49); y es un modelo lineal fácil de explicar, en el que cada fragmento de texto tiene un peso a favor o en contra de cada intención.
+
+Los errores se concentran entre intenciones que comparten vocabulario (por ejemplo, *ubicación* vs. *trámites* por la palabra "transporte", o *convocatorias* vs. *trámites* en "¿cómo solicito una beca?"). Las matrices de confusión y el análisis completo están en `entrenamiento.ipynb`.
 
 ---
 
 ## Lógica de fallback
 
-`app.py` solo carga el modelo y el vectorizador, recibe el mensaje del usuario, lo preprocesa igual que en el entrenamiento y predice la intención.
+`app.py` solo carga el modelo, el vectorizador y las respuestas; recibe el mensaje del usuario, lo limpia igual que en el entrenamiento y predice la intención con `predict_proba`.
 
-- Si la confianza de la predicción (`predict_proba`, o la función de decisión normalizada en el caso de SVM) es **mayor o igual al umbral** (`UMBRAL = 0.__`), el bot devuelve la respuesta oficial de esa intención.
-- Si es **menor al umbral**, devuelve un mensaje de *fallback*, por ejemplo:
-  > "No estoy seguro de haber entendido tu pregunta. ¿Puedes reformularla? También puedes consultar www.upq.mx."
+- Si la probabilidad más alta es **mayor o igual al umbral** (por defecto `0.30`), muestra la respuesta oficial de esa intención y su fuente.
+- Si es **menor al umbral**, muestra un mensaje de *fallback* que pide reformular la pregunta y sugiere consultar upq.mx.
 
-El umbral se eligió probando con preguntas fuera del dominio (_explicar brevemente el criterio_).
+El umbral se puede mover desde la barra lateral de la app. Con `0.30`, en el notebook se aceptan el 88 % de las preguntas de prueba y se rechazan el 83 % de las preguntas fuera de dominio que se probaron.
 
 ---
 
 ## Requisitos
 
-- Python **3.10** o superior
+- Python **3.11** o superior
 - pip
 - Git
-
-Dependencias principales (ver `requirements.txt`): `pandas`, `numpy`, `scikit-learn`, `joblib`, `matplotlib`, `seaborn`, `streamlit`, `jupyter`.
 
 ---
 
@@ -119,8 +113,8 @@ Dependencias principales (ver `requirements.txt`): `pandas`, `numpy`, `scikit-le
 ### 1. Clonar el repositorio
 
 ```bash
-git clone https://github.com/<usuario>/<repositorio>.git
-cd <repositorio>
+git clone https://github.com/<usuario>/ChatBot_UPQ.git
+cd ChatBot_UPQ
 ```
 
 ### 2. Crear y activar el entorno virtual
@@ -147,20 +141,20 @@ pip install -r requirements.txt
 
 ## Entrenamiento del modelo
 
-> Los archivos `models/modelo.pkl` y `models/vectorizador.pkl` ya vienen incluidos, así que este paso solo es necesario si quieres reentrenar o modificar el corpus.
+> `modelo.pkl`, `vectorizador.pkl` y `respuestas.json` ya vienen incluidos. Este paso solo es necesario para reentrenar o si se modifica `dataset.csv`.
 
-**Opción A: Jupyter (recomendada para ver todo el proceso)**
+**Opción A: Jupyter (para ver todo el proceso)**
 
 ```bash
-jupyter notebook notebooks/entrenamiento.ipynb
+jupyter notebook entrenamiento.ipynb
 ```
 
-Ejecuta todas las celdas en orden (*Kernel → Restart & Run All*). Al terminar se regeneran los `.pkl` dentro de `models/`.
+Ejecuta todas las celdas en orden (*Kernel → Restart & Run All*). Al terminar se regeneran los archivos `.pkl` y `respuestas.json`.
 
-**Opción B: ejecutar el notebook desde la terminal**
+**Opción B: desde la terminal**
 
 ```bash
-jupyter nbconvert --to notebook --execute --inplace notebooks/entrenamiento.ipynb
+jupyter nbconvert --to notebook --execute --inplace entrenamiento.ipynb
 ```
 
 ---
@@ -173,11 +167,12 @@ Con el entorno virtual activado, desde la raíz del proyecto:
 streamlit run app.py
 ```
 
-Se abre automáticamente en el navegador en `http://localhost:8501`. Escribe una pregunta en el chat, por ejemplo:
+Se abre en el navegador en `http://localhost:8501`. Ejemplos de preguntas:
 
 - "¿Qué carreras hay en la UPQ?"
-- "¿Cuándo es el proceso de admisión?"
-- "¿Cómo pido una beca?"
+- "¿Cuánto dura la ingeniería?"
+- "¿Tienen bolsa de trabajo?"
+- "¿Cuál es la capital de Francia?" → debe responder con el *fallback*.
 
 Para detener el servidor: `Ctrl + C` en la terminal.
 
@@ -189,17 +184,17 @@ Para detener el servidor: `Ctrl + C` en la terminal.
 |---|---|
 | `FileNotFoundError: modelo.pkl` | Ejecuta `streamlit run app.py` desde la raíz del repo o vuelve a correr el notebook. |
 | PowerShell no deja activar el entorno | `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` |
-| Error de versión al cargar los `.pkl` | Reinstala con `pip install -r requirements.txt` (la versión de scikit-learn debe coincidir con la del entrenamiento). |
+| Error o advertencia de versión al cargar los `.pkl` | Instala las versiones exactas con `pip install -r requirements.txt` o reentrena con el notebook. |
 | `streamlit: command not found` | Verifica que el entorno virtual esté activado o usa `python -m streamlit run app.py`. |
 
 ---
 
 ## Tecnologías
 
-Python · pandas · numpy · scikit-learn · joblib · matplotlib / seaborn · Streamlit · Jupyter
+Python · pandas · numpy · scikit-learn · joblib · matplotlib · Streamlit · Jupyter
 
 ---
 
 ## Fuente de la información
 
-Las respuestas del corpus se basan en información pública y oficial de la Universidad Politécnica de Querétaro ([www.upq.mx](https://www.upq.mx)). Este proyecto es académico y no es un canal oficial de la universidad.
+Las respuestas del corpus se basan en información pública y oficial de la Universidad Politécnica de Querétaro ([upq.mx](https://upq.mx)). Este proyecto es académico y no es un canal oficial de la universidad.
