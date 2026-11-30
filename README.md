@@ -28,6 +28,8 @@ Sistema local de recuperación y clasificación de texto que responde preguntas 
 ├── logo_upq.svg           # Logotipo oficial de la UPQ, sin modificar
 ├── .streamlit/config.toml # Colores de la interfaz
 ├── requirements.txt       # Dependencias
+├── .gitignore             # Archivos que no se suben al repositorio
+├── .gitattributes         # Configuración de saltos de línea para Git
 └── README.md
 ```
 
@@ -201,6 +203,7 @@ Para detener el servidor: `Ctrl + C` en la terminal.
 | `FileNotFoundError: modelo.pkl` | Ejecuta `streamlit run app.py` desde la raíz del repo o vuelve a correr el notebook. |
 | PowerShell no deja activar el entorno | `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` |
 | Error o advertencia de versión al cargar los `.pkl` | Instala las versiones exactas con `pip install -r requirements.txt` o reentrena con el notebook. |
+| `pip` falla al descargar un paquete | Revisa tu conexión y vuelve a ejecutar `pip install -r requirements.txt`. |
 | `streamlit: command not found` | Verifica que el entorno virtual esté activado o usa `python -m streamlit run app.py`. |
 
 ---
