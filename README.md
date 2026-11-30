@@ -25,6 +25,8 @@ Sistema local de recuperación y clasificación de texto que responde preguntas 
 ├── vectorizador.pkl       # Vectorizador TF-IDF ajustado con los datos de entrenamiento
 ├── respuestas.json        # Respuesta oficial y fuente de cada intención
 ├── app.py                 # Interfaz de chat en Streamlit (solo predice)
+├── logo_upq.svg           # Logotipo oficial de la UPQ, sin modificar
+├── .streamlit/config.toml # Colores de la interfaz
 ├── requirements.txt       # Dependencias
 └── README.md
 ```
@@ -211,4 +213,4 @@ Python · pandas · numpy · scikit-learn · joblib · matplotlib · Streamlit �
 
 ## Fuente de la información
 
-Las respuestas del corpus se basan en información pública y oficial de la Universidad Politécnica de Querétaro ([upq.mx](https://upq.mx)). Este proyecto es académico y no es un canal oficial de la universidad.
+Las respuestas del corpus se basan en información pública y oficial de la Universidad Politécnica de Querétaro ([upq.mx](https://upq.mx)). El logotipo se tomó de [upq.mx](https://upq.mx/storage/img/logo.svg) y se usa sin modificarlo. Este proyecto es académico y no es un canal oficial de la universidad.

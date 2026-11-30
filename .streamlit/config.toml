@@ -1,0 +1,12 @@
+# Colores de la interfaz
+[theme]
+base = "light"
+primaryColor = "#A31F34"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F5F6F8"
+textColor = "#18162E"
+font = "sans serif"
+
+# Oculta las opciones de desarrollo del menú
+[client]
+toolbarMode = "minimal"

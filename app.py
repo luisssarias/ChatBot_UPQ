@@ -18,6 +18,9 @@ import streamlit as st
 # Umbral de confianza para el fallback (se eligió en el notebook)
 UMBRAL = 0.30
 
+# Logotipo oficial de la UPQ (tomado de upq.mx, sin modificar)
+LOGO = "logo_upq.svg"
+
 MENSAJE_FALLBACK = (
     "No estoy seguro de haber entendido tu pregunta. ¿Puedes reformularla? "
     "Puedo ayudarte con carreras, posgrados, ubicación, contacto, plan de estudios, "
@@ -68,8 +71,27 @@ def generar_respuesta(pregunta, umbral, modelo, vectorizador, respuestas):
 
 
 # ---------------- Interfaz ----------------
-st.set_page_config(page_title="Chatbot UPQ", page_icon="🎓")
-st.title("🎓 Chatbot UPQ")
+st.set_page_config(page_title="Chatbot UPQ", page_icon=LOGO)
+
+# Estilos sencillos: encabezado, preguntas a la derecha y respuestas a la izquierda
+st.markdown("""
+<style>
+.block-container { max-width: 760px; padding-top: 3rem; }
+.st-key-encabezado { border-bottom: 2px solid #A31F34; padding-bottom: 0.75rem; }
+.st-key-encabezado h1 { font-size: 1.75rem; padding: 0; }
+[data-testid="stChatMessage"] { padding: 0.75rem 1rem; border-radius: 8px; background: #F5F6F8; }
+[data-testid^="stChatMessageAvatar"] { display: none; }
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) {
+    background: #18162E; width: fit-content; max-width: 85%; margin-left: auto;
+}
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) p { color: #FFFFFF; }
+</style>
+""", unsafe_allow_html=True)
+
+with st.container(key="encabezado", horizontal=True, vertical_alignment="center"):
+    st.image(LOGO, width=72)
+    st.title("Chatbot UPQ", anchor=False, width="content")
+
 st.caption("Preguntas frecuentes sobre la Universidad Politécnica de Querétaro. "
            "Proyecto académico, no es un canal oficial de la universidad.")
 
