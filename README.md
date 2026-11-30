@@ -74,21 +74,21 @@ La duración, los periodos y las estadías se revisaron en las páginas de las 7
 6. **Evaluación:** accuracy, precisión, recall, F1 (macro), matrices de confusión, análisis de errores y validación cruzada de 5 particiones (con `Pipeline`, para que el TF-IDF se ajuste dentro de cada partición).
 7. **Exportación** de `modelo.pkl`, `vectorizador.pkl` y `respuestas.json` con `joblib` / `json`.
 
-### Comparativa de algoritmos (conjunto de prueba, 106 preguntas)
+### Comparativa de algoritmos (conjunto de prueba, 130 preguntas)
 
 | Métrica | Regresión Logística | Naive Bayes |
 |---|---|---|
-| Accuracy | 0.783 | 0.783 |
-| Precisión (macro) | 0.819 | 0.796 |
-| Recall (macro) | 0.785 | 0.785 |
-| **F1-score (macro)** | **0.784** | 0.780 |
-| F1 macro, validación cruzada (5 folds) | **0.833 ± 0.040** | 0.807 ± 0.023 |
+| Accuracy | 0.854 | 0.808 |
+| Precisión (macro) | 0.868 | 0.828 |
+| Recall (macro) | 0.854 | 0.808 |
+| **F1-score (macro)** | **0.851** | 0.804 |
+| F1 macro, validación cruzada (5 folds) | **0.819 ± 0.037** | 0.773 ± 0.033 |
 
 **Modelo seleccionado:** Regresión Logística.
 
-**Justificación:** obtiene el mejor F1 macro tanto en el conjunto de prueba como en la validación cruzada; sus probabilidades son más confiables que las de Naive Bayes para fijar el umbral de *fallback* (con preguntas fuera de dominio, Naive Bayes llegó a dar confianzas de hasta 0.65, mientras que la Regresión Logística no pasó de 0.49); y es un modelo lineal fácil de explicar, en el que cada fragmento de texto tiene un peso a favor o en contra de cada intención.
+**Justificación:** obtiene el mejor F1 macro tanto en el conjunto de prueba como en la validación cruzada; funciona mejor con el *fallback* (con umbral de 0.30 maneja bien 20 de 24 preguntas fuera de tema, contra 12 de 24 de Naive Bayes); y es un modelo lineal fácil de explicar, en el que cada fragmento de texto tiene un peso a favor o en contra de cada intención.
 
-Los errores se concentran entre intenciones que comparten vocabulario (por ejemplo, *ubicación* vs. *trámites* por la palabra "transporte", o *convocatorias* vs. *trámites* en "¿cómo solicito una beca?"). Las matrices de confusión y el análisis completo están en `entrenamiento.ipynb`.
+La intención más difícil es `fuera_de_alcance` (recall de 0.50), porque junta temas muy distintos. También hay confusiones entre intenciones parecidas, como *convocatorias* y *trámites*. Con la primera versión del dataset (423 preguntas, 12 intenciones) el F1 era de 0.784 en prueba y 0.833 en validación cruzada, pero no se compara directamente porque cambiaron las preguntas de prueba y el número de clases. Las matrices de confusión y el análisis completo están en `entrenamiento.ipynb`.
 
 ---
 
@@ -99,7 +99,18 @@ Los errores se concentran entre intenciones que comparten vocabulario (por ejemp
 - Si la probabilidad más alta es **mayor o igual al umbral** (por defecto `0.30`), muestra la respuesta oficial de esa intención y su fuente.
 - Si es **menor al umbral**, muestra un mensaje de *fallback* que pide reformular la pregunta y sugiere consultar upq.mx.
 
-El umbral se puede mover desde la barra lateral de la app. Con `0.30`, en el notebook se aceptan el 88 % de las preguntas de prueba y se rechazan el 83 % de las preguntas fuera de dominio que se probaron.
+Si el modelo reconoce la pregunta como `fuera_de_alcance`, la app avisa que no tiene información oficial sobre ese tema. No necesita código extra, porque funciona como cualquier otra intención.
+
+El umbral se puede mover desde la barra lateral de la app. Con `0.30` y preguntas que no se usaron para entrenar (el detalle está en el notebook):
+
+| Prueba | Resultado |
+|---|---|
+| Preguntas de prueba aceptadas | 78 % |
+| Preguntas de control de la UPQ bien respondidas | 34 de 36 |
+| Fuera de tema, temas parecidos a los del dataset | 15 de 16 bien manejadas |
+| Fuera de tema, temas nuevos | 5 de 8 bien manejadas |
+
+Una pregunta fuera de tema está bien manejada si cae en el *fallback* o en `fuera_de_alcance`. Son pocas preguntas y no vienen de usuarios reales; las de control y las de temas parecidos también se usaron para decidir si agregar esa intención. **Limitación:** con temas totalmente nuevos, el chatbot todavía puede dar una respuesta que no corresponde.
 
 ---
 
