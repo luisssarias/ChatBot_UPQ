@@ -37,7 +37,7 @@ Sistema local de recuperación y clasificación de texto que responde preguntas 
 
 ## Corpus de datos
 
-Archivo: `dataset.csv` — **13 intenciones**, **520 preguntas** (40 variantes por intención). Son 12 intenciones con información de la UPQ y una (`fuera_de_alcance`) para temas que el chatbot no cubre.
+Archivo: `dataset.csv` — **13 intenciones**, **747 preguntas**, todas relacionadas con la UPQ, además de los saludos. Hay 12 intenciones con 60 variantes cada una y una (`fuera_de_alcance`, con 27) para temas de la UPQ que el chatbot no cubre, como costos o biblioteca. Se incluyen sinónimos, palabras sueltas y frases informales. No hay ejemplos de temas ajenos a la UPQ.
 
 | Columna | Descripción |
 |---|---|
@@ -64,7 +64,7 @@ Archivo: `dataset.csv` — **13 intenciones**, **520 preguntas** (40 variantes p
 
 Las respuestas se tomaron del sitio oficial [upq.mx](https://upq.mx) (consultado en noviembre de 2026). Para datos que cambian cada periodo (fechas de becas, reinscripción, calendario), el chatbot no da fechas: remite a la sección oficial de Servicios Estudiantiles.
 
-La duración, los periodos y las estadías se revisaron en las páginas de las 7 carreras y son iguales en todas; en `fuente_url` se dejó la de Ingeniería en Datos e Inteligencia Artificial como ejemplo. La respuesta de `fuera_de_alcance` no da información sobre el tema: solo avisa que no se tiene y da el contacto oficial.
+La duración, los periodos y las estadías se revisaron en las páginas de las 7 carreras y son iguales en todas; en `fuente_url` se dejó la de Ingeniería en Datos e Inteligencia Artificial como ejemplo. La respuesta de `fuera_de_alcance` no da información sobre el tema: pide reformular la pregunta y da el contacto oficial.
 
 ---
 
@@ -78,21 +78,21 @@ La duración, los periodos y las estadías se revisaron en las páginas de las 7
 6. **Evaluación:** accuracy, precisión, recall, F1 (macro), matrices de confusión, análisis de errores y validación cruzada de 5 particiones (con `Pipeline`, para que el TF-IDF se ajuste dentro de cada partición).
 7. **Exportación** de `modelo.pkl`, `vectorizador.pkl` y `respuestas.json` con `joblib` / `json`.
 
-### Comparativa de algoritmos (conjunto de prueba, 130 preguntas)
+### Comparativa de algoritmos (conjunto de prueba, 187 preguntas)
 
 | Métrica | Regresión Logística | Naive Bayes |
 |---|---|---|
-| Accuracy | 0.854 | 0.808 |
-| Precisión (macro) | 0.868 | 0.828 |
-| Recall (macro) | 0.854 | 0.808 |
-| **F1-score (macro)** | **0.851** | 0.804 |
-| F1 macro, validación cruzada (5 folds) | **0.819 ± 0.037** | 0.773 ± 0.033 |
+| Accuracy | 0.909 | 0.882 |
+| Precisión (macro) | 0.920 | 0.899 |
+| Recall (macro) | 0.884 | 0.852 |
+| **F1-score (macro)** | **0.884** | 0.847 |
+| F1 macro, validación cruzada (5 folds) | **0.877 ± 0.016** | 0.844 ± 0.023 |
 
 **Modelo seleccionado:** Regresión Logística.
 
-**Justificación:** obtiene el mejor F1 macro tanto en el conjunto de prueba como en la validación cruzada; funciona mejor con el *fallback* (con umbral de 0.30 maneja bien 20 de 24 preguntas fuera de tema, contra 12 de 24 de Naive Bayes); y es un modelo lineal fácil de explicar, en el que cada fragmento de texto tiene un peso a favor o en contra de cada intención.
+**Justificación:** obtiene el mejor F1 macro tanto en el conjunto de prueba como en la validación cruzada; funciona mejor con el *fallback* (con umbral de 0.60 rechaza 53 de 63 preguntas ajenas, contra 29 de Naive Bayes, aunque Naive Bayes responde bien más preguntas de la UPQ: 101 de 108 contra 93); y es un modelo lineal fácil de explicar, en el que cada fragmento de texto tiene un peso a favor o en contra de cada intención.
 
-La intención más difícil es `fuera_de_alcance` (recall de 0.50), porque junta temas muy distintos. También hay confusiones entre intenciones parecidas, como *convocatorias* y *trámites*. Con la primera versión del dataset (423 preguntas, 12 intenciones) el F1 era de 0.784 en prueba y 0.833 en validación cruzada, pero no se compara directamente porque cambiaron las preguntas de prueba y el número de clases. Las matrices de confusión y el análisis completo están en `entrenamiento.ipynb`.
+La intención más difícil de reconocer es `fuera_de_alcance` (recall de 0.29), porque tiene pocos ejemplos y comparte palabras con otras. Las métricas de versiones anteriores del dataset no se comparan directamente, porque cambiaron las preguntas. Las matrices de confusión y el análisis completo están en `entrenamiento.ipynb`.
 
 ---
 
@@ -100,21 +100,26 @@ La intención más difícil es `fuera_de_alcance` (recall de 0.50), porque junta
 
 `app.py` solo carga el modelo, el vectorizador y las respuestas; recibe el mensaje del usuario, lo limpia igual que en el entrenamiento y predice la intención con `predict_proba`.
 
-- Si la probabilidad más alta es **mayor o igual al umbral** (fijo en `0.30`), muestra la respuesta oficial de esa intención y su fuente.
-- Si es **menor al umbral**, muestra un mensaje de *fallback* que pide reformular la pregunta y sugiere consultar upq.mx.
+Muestra un mensaje de *fallback*, que pide reformular la pregunta y sugiere consultar upq.mx, en tres casos:
 
-Si el modelo reconoce la pregunta como `fuera_de_alcance`, la app avisa que no tiene información oficial sobre ese tema. No necesita código extra, porque funciona como cualquier otra intención.
+1. El texto queda vacío después de limpiarlo.
+2. La probabilidad más alta es **menor al umbral**, que está fijo en `0.60`.
+3. La intención es `fuera_de_alcance`: es un tema de la UPQ, pero no tenemos esa información (por ejemplo, costos).
 
-Con el umbral de `0.30` y preguntas que no se usaron para entrenar (el detalle está en el notebook):
+En los demás casos, muestra la respuesta de la intención y su fuente.
 
-| Prueba | Resultado |
-|---|---|
-| Preguntas de prueba aceptadas | 78 % |
-| Preguntas de control de la UPQ bien respondidas | 34 de 36 |
-| Fuera de tema, temas parecidos a los del dataset | 15 de 16 bien manejadas |
-| Fuera de tema, temas nuevos | 5 de 8 bien manejadas |
+El umbral se eligió en el notebook con preguntas que no están en el dataset ni se usan para entrenar:
 
-Una pregunta fuera de tema está bien manejada si cae en el *fallback* o en `fuera_de_alcance`. Son pocas preguntas y no vienen de usuarios reales; las de control y las de temas parecidos también se usaron para decidir si agregar esa intención. **Limitación:** con temas totalmente nuevos, el chatbot todavía puede dar una respuesta que no corresponde.
+| Umbral | UPQ bien respondidas | Ajenas rechazadas |
+|---|---|---|
+| 0.30 | 106 de 108 | 30 de 63 |
+| 0.50 | 101 de 108 | 43 de 63 |
+| **0.60** | **93 de 108** | **53 de 63** |
+| 0.65 | 88 de 108 | 54 de 63 |
+
+Estas preguntas se usaron para comparar opciones y elegir el umbral, así que no son una prueba independiente. Tampoco vienen de usuarios reales.
+
+**Limitaciones:** un umbral más alto rechaza más temas ajenos, pero también más preguntas válidas. En las preguntas de la UPQ del conjunto de prueba (sin contar `fuera_de_alcance`), las bien respondidas bajan del 91 % con 0.30 al 76 % con 0.60. Además, el modelo siempre elige una de las intenciones que conoce, por lo que algunas preguntas ajenas todavía pasan. Por ejemplo, "¿cuándo inicia la champions?" llega a 0.612 porque se parece a las preguntas de `convocatorias`.
 
 ---
 

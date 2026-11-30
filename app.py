@@ -5,7 +5,7 @@ Este script NO entrena el modelo. Solo:
 1. Carga el modelo y el vectorizador generados por entrenamiento.ipynb.
 2. Recibe la pregunta del usuario.
 3. Predice la intención y su confianza.
-4. Devuelve la respuesta oficial o un mensaje de fallback si la confianza es baja.
+4. Devuelve la respuesta oficial o un mensaje de fallback si no reconoce la pregunta.
 """
 
 import json
@@ -16,7 +16,7 @@ import joblib
 import streamlit as st
 
 # Umbral de confianza para el fallback (se eligió en el notebook)
-UMBRAL = 0.30
+UMBRAL = 0.60
 
 # Logotipo oficial de la UPQ (tomado de upq.mx, sin modificar)
 LOGO = "logo_upq.svg"
@@ -63,7 +63,8 @@ def predecir(pregunta, modelo, vectorizador):
 
 def generar_respuesta(pregunta, umbral, modelo, vectorizador, respuestas):
     intencion, confianza = predecir(pregunta, modelo, vectorizador)
-    if intencion is None or confianza < umbral:
+    # También se pide reformular si es un tema de la UPQ que no cubrimos (por ejemplo, costos)
+    if intencion is None or confianza < umbral or intencion == "fuera_de_alcance":
         return MENSAJE_FALLBACK, intencion, confianza, False
     datos = respuestas[intencion]
     texto = f"{datos['respuesta']}\n\nFuente: {datos['fuente_url']}"
