@@ -15,8 +15,8 @@ import unicodedata
 import joblib
 import streamlit as st
 
-# Umbral de confianza por defecto (se puede mover desde la barra lateral)
-UMBRAL_POR_DEFECTO = 0.30
+# Umbral de confianza para el fallback (se eligió en el notebook)
+UMBRAL = 0.30
 
 MENSAJE_FALLBACK = (
     "No estoy seguro de haber entendido tu pregunta. ¿Puedes reformularla? "
@@ -75,13 +75,8 @@ st.caption("Preguntas frecuentes sobre la Universidad Politécnica de Querétaro
 
 modelo, vectorizador, respuestas = cargar_archivos()
 
-with st.sidebar:
-    st.header("Configuración")
-    umbral = st.slider("Umbral de confianza", 0.0, 1.0, UMBRAL_POR_DEFECTO, 0.05,
-                       help="Si la confianza del modelo es menor a este valor, se muestra el mensaje de fallback.")
-    mostrar_detalle = st.checkbox("Mostrar intención y confianza", value=True)
-    if st.button("Borrar conversación"):
-        st.session_state.mensajes = []
+if st.button("Borrar conversación"):
+    st.session_state.mensajes = []
 
 # Historial del chat
 if "mensajes" not in st.session_state:
@@ -90,7 +85,7 @@ if "mensajes" not in st.session_state:
 for m in st.session_state.mensajes:
     with st.chat_message(m["rol"]):
         st.markdown(m["texto"])
-        if m.get("detalle") and mostrar_detalle:
+        if m.get("detalle"):
             st.caption(m["detalle"])
 
 pregunta = st.chat_input("Escribe tu pregunta sobre la UPQ...")
@@ -100,13 +95,12 @@ if pregunta:
         st.markdown(pregunta)
 
     texto, intencion, confianza, reconocida = generar_respuesta(
-        pregunta, umbral, modelo, vectorizador, respuestas
+        pregunta, UMBRAL, modelo, vectorizador, respuestas
     )
     estado = "respuesta" if reconocida else "fallback"
-    detalle = f"Intención: {intencion or 'ninguna'} · Confianza: {confianza:.3f} · Umbral usado: {umbral:.2f} · ({estado})"
+    detalle = f"Intención: {intencion or 'ninguna'} · Confianza: {confianza:.3f} · Umbral usado: {UMBRAL:.2f} · ({estado})"
 
     st.session_state.mensajes.append({"rol": "assistant", "texto": texto, "detalle": detalle})
     with st.chat_message("assistant"):
         st.markdown(texto)
-        if mostrar_detalle:
-            st.caption(detalle)
+        st.caption(detalle)

@@ -96,12 +96,12 @@ La intención más difícil es `fuera_de_alcance` (recall de 0.50), porque junta
 
 `app.py` solo carga el modelo, el vectorizador y las respuestas; recibe el mensaje del usuario, lo limpia igual que en el entrenamiento y predice la intención con `predict_proba`.
 
-- Si la probabilidad más alta es **mayor o igual al umbral** (por defecto `0.30`), muestra la respuesta oficial de esa intención y su fuente.
+- Si la probabilidad más alta es **mayor o igual al umbral** (fijo en `0.30`), muestra la respuesta oficial de esa intención y su fuente.
 - Si es **menor al umbral**, muestra un mensaje de *fallback* que pide reformular la pregunta y sugiere consultar upq.mx.
 
 Si el modelo reconoce la pregunta como `fuera_de_alcance`, la app avisa que no tiene información oficial sobre ese tema. No necesita código extra, porque funciona como cualquier otra intención.
 
-El umbral se puede mover desde la barra lateral de la app. Con `0.30` y preguntas que no se usaron para entrenar (el detalle está en el notebook):
+Con el umbral de `0.30` y preguntas que no se usaron para entrenar (el detalle está en el notebook):
 
 | Prueba | Resultado |
 |---|---|
