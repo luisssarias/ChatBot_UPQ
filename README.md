@@ -33,7 +33,7 @@ Sistema local de recuperación y clasificación de texto que responde preguntas 
 
 ## Corpus de datos
 
-Archivo: `dataset.csv` — **12 intenciones**, **423 preguntas** (35 o 36 variantes por intención).
+Archivo: `dataset.csv` — **13 intenciones**, **520 preguntas** (40 variantes por intención). Son 12 intenciones con información de la UPQ y una (`fuera_de_alcance`) para temas que el chatbot no cubre.
 
 | Columna | Descripción |
 |---|---|
@@ -56,8 +56,11 @@ Archivo: `dataset.csv` — **12 intenciones**, **423 preguntas** (35 o 36 varian
 | `vinculacion` | ¿Tienen bolsa de trabajo? | upq.mx/Institucion/Historia |
 | `valores` | ¿Cuáles son los valores de la UPQ? | upq.mx/Institucion/Filosofia |
 | `historia` | ¿Cuántos egresados tiene la UPQ? | upq.mx/Institucion/Historia |
+| `fuera_de_alcance` | ¿Cuánto cuesta la inscripción? | upq.mx (solo datos de contacto) |
 
 Las respuestas se tomaron del sitio oficial [upq.mx](https://upq.mx) (consultado en noviembre de 2026). Para datos que cambian cada periodo (fechas de becas, reinscripción, calendario), el chatbot no da fechas: remite a la sección oficial de Servicios Estudiantiles.
+
+La duración, los periodos y las estadías se revisaron en las páginas de las 7 carreras y son iguales en todas; en `fuente_url` se dejó la de Ingeniería en Datos e Inteligencia Artificial como ejemplo. La respuesta de `fuera_de_alcance` no da información sobre el tema: solo avisa que no se tiene y da el contacto oficial.
 
 ---
 
