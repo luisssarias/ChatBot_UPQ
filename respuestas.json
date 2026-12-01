@@ -1,6 +1,6 @@
 {
   "saludo": {
-    "respuesta": "¡Hola! Soy el asistente de preguntas frecuentes de la Universidad Politécnica de Querétaro (UPQ). Puedes preguntarme sobre carreras, posgrados, ubicación, contacto, plan de estudios, estadías, trámites, convocatorias, vinculación, valores o historia de la universidad.",
+    "respuesta": "¡Hola! Soy el ChatBot de la Universidad Politécnica de Querétaro (UPQ). Puedes preguntarme sobre carreras, posgrados, ubicación, contacto, plan de estudios, estadías, trámites, convocatorias, vinculación, valores o historia de la universidad.",
     "fuente_url": "https://upq.mx/"
   },
   "carreras": {
